@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PDF to JPG Converter</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+    <h1>PDF to JPG Converter</h1>
+    <div id="status">Starting...</div>
+    <div id="links"></div>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        
+        const pdfs = [
+            { file: 'eCertificate.pdf', name: 'oracle_certificate.jpg' },
+            { file: 'java certificate.pdf', name: 'java_certificate.jpg' },
+            { file: 'dsa certificate.pdf', name: 'dsa_certificate.jpg' },
+            { file: 'Privacy and Security in Online Social Media.pdf', name: 'nptel_certificate.jpg' }
+        ];
+        
+        const statusEl = document.getElementById('status');
+        const linksEl = document.getElementById('links');
+        
+        async function convertPDF(pdfFile, outputName) {
+            const pdf = await pdfjsLib.getDocument(pdfFile).promise;
+            const page = await pdf.getPage(1);
+            const scale = 2.0;
+            const viewport = page.getViewport({ scale });
+            
+            const canvas = document.createElement('canvas');
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            const ctx = canvas.getContext('2d');
+            
+            await page.render({ canvasContext: ctx, viewport }).promise;
+            
+            const dataURL = canvas.toDataURL('image/jpeg', 0.92);
+            
+            // Create download link
+            const link = document.createElement('a');
+            link.href = dataURL;
+            link.download = outputName;
+            link.textContent = `Download ${outputName}`;
+            link.style.display = 'block';
+            link.style.margin = '10px';
+            link.style.fontSize = '18px';
+            linksEl.appendChild(link);
+            
+            // Show preview
+            const img = document.createElement('img');
+            img.src = dataURL;
+            img.style.maxWidth = '400px';
+            img.style.border = '1px solid #ccc';
+            img.style.margin = '10px';
+            linksEl.appendChild(img);
+            
+            return dataURL;
+        }
+        
+        async function convertAll() {
+            for (let i = 0; i < pdfs.length; i++) {
+                statusEl.textContent = `Converting ${i + 1}/${pdfs.length}: ${pdfs[i].file}...`;
+                try {
+                    await convertPDF(pdfs[i].file, pdfs[i].name);
+                    statusEl.textContent = `Done ${i + 1}/${pdfs.length}`;
+                } catch (e) {
+                    statusEl.textContent = `Error on ${pdfs[i].file}: ${e.message}`;
+                    console.error(e);
+                }
+            }
+            statusEl.textContent = 'All done! Click each link to download the JPGs, then save them to g:\\portfolio';
+        }
+        
+        convertAll();
+    </script>
+</body>
+</html>
