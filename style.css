@@ -1431,12 +1431,127 @@ img {
 }
 
 /* ============================================
-   PROJECTS SECTION
+   PROJECTS SECTION - 3D CAROUSEL
    ============================================ */
-.projects-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 24px;
+.carousel-container {
+    position: relative;
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 40px 0;
+}
+
+.carousel-nav {
+    position: relative;
+    z-index: 10;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 2px solid var(--accent-primary);
+    background: rgba(108, 99, 255, 0.08);
+    color: var(--accent-primary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-fast);
+    flex-shrink: 0;
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.carousel-nav:hover {
+    background: rgba(108, 99, 255, 0.2);
+    transform: scale(1.15);
+    box-shadow: 0 0 30px rgba(108, 99, 255, 0.4);
+}
+
+.carousel-nav:active {
+    transform: scale(0.95);
+}
+
+.carousel-viewport {
+    flex: 1;
+    position: relative;
+    height: 520px;
+    perspective: 1500px;
+    overflow: visible;
+}
+
+.carousel-track {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.8s cubic-bezier(0.23, 1, 0.320, 1);
+}
+
+.carousel-item {
+    position: absolute;
+    width: 380px;
+    height: 480px;
+    left: 50%;
+    top: 50%;
+    margin-left: -190px;
+    margin-top: -240px;
+    transform-style: preserve-3d;
+    transition: all 0.8s cubic-bezier(0.23, 1, 0.320, 1);
+}
+
+/* Center item - fully visible, front and center */
+.carousel-item[data-position="center"] {
+    opacity: 1;
+    z-index: 5;
+    transform: translateZ(0) rotateY(0deg) scale(1) translateX(0);
+    filter: none;
+    pointer-events: auto;
+}
+
+/* Left side items - visible but blurred and staggered */
+.carousel-item[data-position="left-1"] {
+    opacity: 0.65;
+    z-index: 3;
+    filter: blur(6px);
+    transform: translateX(-280px) translateZ(-150px) rotateY(20deg) scale(0.85);
+    pointer-events: auto;
+}
+
+.carousel-item[data-position="left-2"] {
+    opacity: 0.35;
+    z-index: 2;
+    filter: blur(12px);
+    transform: translateX(-480px) translateZ(-350px) rotateY(35deg) scale(0.75);
+    pointer-events: none;
+}
+
+/* Right side items - visible but blurred and staggered */
+.carousel-item[data-position="right-1"] {
+    opacity: 0.65;
+    z-index: 3;
+    filter: blur(6px);
+    transform: translateX(280px) translateZ(-150px) rotateY(-20deg) scale(0.85);
+    pointer-events: auto;
+}
+
+.carousel-item[data-position="right-2"] {
+    opacity: 0.35;
+    z-index: 2;
+    filter: blur(12px);
+    transform: translateX(480px) translateZ(-350px) rotateY(-35deg) scale(0.75);
+    pointer-events: none;
+}
+
+/* Clickable items */
+.carousel-item.clickable {
+    cursor: pointer;
+}
+
+.carousel-item.clickable:hover {
+    opacity: 0.85;
 }
 
 .project-card {
@@ -1444,6 +1559,8 @@ img {
     border-radius: var(--radius-lg);
     overflow: hidden;
     transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    width: 100%;
+    height: 100%;
 }
 
 .project-card:hover {
@@ -1451,7 +1568,7 @@ img {
 }
 
 .project-card-inner {
-    padding: 32px;
+    padding: 28px;
     background: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-lg);
@@ -1469,9 +1586,9 @@ img {
 }
 
 .project-image {
-    width: calc(100% + 64px);
-    margin: -32px -32px 24px -32px;
-    height: 220px;
+    width: calc(100% + 56px);
+    margin: -28px -28px 18px -28px;
+    height: 160px;
     overflow: hidden;
     position: relative;
     flex-shrink: 0;
@@ -1522,13 +1639,13 @@ img {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    margin-bottom: 20px;
+    margin-bottom: 14px;
 }
 
 .project-icon {
     width: 52px;
     height: 52px;
-    display: flex;
+    display: none;
     align-items: center;
     justify-content: center;
     background: rgba(108, 99, 255, 0.1);
@@ -1546,12 +1663,12 @@ img {
 
 .project-links {
     display: flex;
-    gap: 8px;
+    gap: 6px;
 }
 
 .project-link {
-    width: 40px;
-    height: 40px;
+    width: 36px;
+    height: 36px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1567,30 +1684,31 @@ img {
 }
 
 .project-title {
-    font-size: 1.2rem;
+    font-size: 1.05rem;
     font-weight: 700;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     letter-spacing: -0.3px;
+    line-height: 1.3;
 }
 
 .project-description {
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     color: var(--text-secondary);
-    line-height: 1.7;
-    margin-bottom: 20px;
+    line-height: 1.5;
+    margin-bottom: 14px;
     flex-grow: 1;
 }
 
 .project-tech {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 16px;
+    gap: 6px;
+    margin-bottom: 12px;
 }
 
 .tech-tag {
-    padding: 4px 12px;
-    font-size: 0.75rem;
+    padding: 3px 10px;
+    font-size: 0.7rem;
     font-weight: 500;
     font-family: var(--font-mono);
     background: rgba(0, 212, 170, 0.08);
@@ -2864,8 +2982,35 @@ img {
         grid-template-columns: 1fr;
     }
 
-    .projects-grid {
-        grid-template-columns: 1fr;
+    /* Carousel responsive styles */
+    .carousel-container {
+        gap: 15px;
+        padding: 30px 0;
+    }
+
+    .carousel-viewport {
+        height: 420px;
+    }
+
+    .carousel-nav {
+        width: 48px;
+        height: 48px;
+        font-size: 1.2rem;
+    }
+
+    .carousel-item {
+        width: 320px;
+        height: 400px;
+        margin-left: -160px;
+        margin-top: -200px;
+    }
+
+    .carousel-item[data-position="left-1"] {
+        transform: translateX(-220px) translateZ(-120px) rotateY(20deg) scale(0.8);
+    }
+
+    .carousel-item[data-position="right-1"] {
+        transform: translateX(220px) translateZ(-120px) rotateY(-20deg) scale(0.8);
     }
 
     .contact-grid {
@@ -2912,5 +3057,52 @@ img {
 
     .code-body {
         font-size: 0.72rem;
+    }
+
+    /* Carousel responsive - mobile */
+    .carousel-container {
+        gap: 10px;
+        padding: 20px 0;
+        flex-direction: column;
+    }
+
+    .carousel-viewport {
+        height: 380px;
+        width: 100%;
+    }
+
+    .carousel-nav {
+        width: 44px;
+        height: 44px;
+        font-size: 1rem;
+        order: 2;
+    }
+
+    .carousel-prev {
+        margin-right: auto;
+    }
+
+    .carousel-next {
+        margin-left: auto;
+    }
+
+    .carousel-item {
+        width: 280px;
+        height: 350px;
+        margin-left: -140px;
+        margin-top: -175px;
+    }
+
+    .carousel-item[data-position="left-1"],
+    .carousel-item[data-position="right-1"] {
+        opacity: 0.5;
+        filter: blur(8px);
+        transform: translateX(-180px) translateZ(-100px) rotateY(20deg) scale(0.75);
+    }
+
+    .carousel-item[data-position="left-2"],
+    .carousel-item[data-position="right-2"] {
+        opacity: 0.2;
+        display: none;
     }
 }

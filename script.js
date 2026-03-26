@@ -741,4 +741,95 @@ function initInteractiveTerminal() {
 
 initInteractiveTerminal();
 
+// ============================================
+// 3D CAROUSEL FUNCTIONALITY
+// ============================================
+class ProjectCarousel {
+    constructor() {
+        this.currentIndex = 0;
+        this.items = [];
+        this.track = document.getElementById('carouselTrack');
+        this.prevBtn = document.getElementById('prevBtn');
+        this.nextBtn = document.getElementById('nextBtn');
+        
+        if (!this.track) return;
+        
+        this.items = Array.from(this.track.querySelectorAll('.carousel-item'));
+        this.totalItems = this.items.length;
+        
+        this.init();
+    }
+    
+    init() {
+        if (this.totalItems === 0) return;
+        
+        // Set initial positions
+        this.updatePositions();
+        
+        // Event listeners
+        this.prevBtn.addEventListener('click', () => this.prev());
+        this.nextBtn.addEventListener('click', () => this.next());
+        
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') this.prev();
+            if (e.key === 'ArrowRight') this.next();
+        });
+        
+        // Click items to center them
+        this.items.forEach((item, index) => {
+            item.addEventListener('click', () => {
+                const offset = (index - this.currentIndex + this.totalItems) % this.totalItems;
+                if (offset !== 0) {
+                    this.currentIndex = (this.currentIndex + offset) % this.totalItems;
+                    this.updatePositions();
+                }
+            });
+        });
+    }
+    
+    updatePositions() {
+        this.items.forEach((item, index) => {
+            let position;
+            const offset = (index - this.currentIndex + this.totalItems) % this.totalItems;
+            
+            if (offset === 0) {
+                position = 'center';
+            } else if (offset <= Math.floor(this.totalItems / 2)) {
+                position = `right-${offset}`;
+            } else {
+                position = `left-${this.totalItems - offset}`;
+            }
+            
+            // Remove all position classes
+            item.className = 'carousel-item';
+            item.setAttribute('data-position', position);
+            
+            // Add clickable class for side items
+            if (position !== 'center') {
+                item.classList.add('clickable');
+            }
+        });
+    }
+    
+    next() {
+        this.currentIndex = (this.currentIndex + 1) % this.totalItems;
+        this.updatePositions();
+    }
+    
+    prev() {
+        this.currentIndex = (this.currentIndex - 1 + this.totalItems) % this.totalItems;
+        this.updatePositions();
+    }
+}
+
+// Initialize carousel when DOM is ready
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+        new ProjectCarousel();
+    });
+} else {
+    new ProjectCarousel();
+}
+
 
